@@ -41,7 +41,7 @@ export function SignInPage() {
       if (!user || user.password !== password) {
         // SI-03: same message for unknown email and wrong password; clear password, keep email
         setFormError(MSG.invalidCredentials);
-        setPassword('');
+        // setPassword('');
         return;
       }
       saveSession(user); // SI-04, SE-01
