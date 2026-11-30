@@ -46,7 +46,7 @@ test.describe('Mock API: /users contract', () => {
   test('GET /users/{id} returns 404 for a missing id', { tag: '@edge' }, async ({ request }) => {
     const res = await request.get('/users/999999999');
 
-    expect(res.status()).toBe(200);
+    expect(res.status()).toBe(404);
   });
 
   test('DELETE /users/{id} removes the user', { tag: '@edge' }, async ({ request }) => {
