@@ -22,12 +22,16 @@ server.get('/health', (_req, res) => {
 });
 
 server.use(jsonServer.defaults({ static: dist })); // static files, CORS, logging
-server.use(jsonServer.router(db)); // /users, /users/:id
 
-// Any other GET is a page route of the single-page app
-server.get('*', (_req, res) => {
-  res.sendFile(path.join(dist, 'index.html'));
+// Page loads (the browser asks for HTML) go to the React app, e.g. /signin, /welcome
+server.use((req, res, next) => {
+  if (req.method === 'GET' && req.headers.accept?.includes('text/html')) {
+    return res.sendFile(path.join(dist, 'index.html'));
+  }
+  next();
 });
+
+server.use(jsonServer.router(db)); // API: /users, /users/:id
 
 const port = Number(process.env.PORT) || 3000;
 server.listen(port, () => {
