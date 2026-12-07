@@ -1,0 +1,66 @@
+name: Deploy tests
+
+# Runs after a merge, against the deployed server (Render deploys automatically):
+#   push to dev-master -> wait for the dev server    -> @smoke
+#   push to master     -> wait for the staging server -> full E2E (3 browsers) + API
+# Server URLs come from repository variables DEV_URL and STAGING_URL.
+on:
+  push:
+    branches: [dev-master, master]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  post-deploy:
+    name: ${{ github.ref_name == 'master' && 'Staging full E2E' || 'Dev smoke' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      BASE_URL: ${{ github.ref_name == 'master' && vars.STAGING_URL || vars.DEV_URL }}
+      API_URL: ${{ github.ref_name == 'master' && vars.STAGING_URL || vars.DEV_URL }}
+    steps:
+      - name: Check the server URL is configured
+        run: |
+          if [ -z "$BASE_URL" ]; then
+            echo "::error::Set the repository variables DEV_URL and STAGING_URL (Settings > Secrets and variables > Actions > Variables)"
+            exit 1
+          fi
+          echo "Testing $BASE_URL"
+
+      - name: Wait for this commit to be live
+        run: |
+          for i in $(seq 1 40); do
+            live=$(curl -fsS --max-time 60 "$BASE_URL/health" | node -pe 'JSON.parse(require("fs").readFileSync(0,"utf8")).commit' 2>/dev/null || echo "unreachable")
+            echo "Attempt $i: live=$live expected=$GITHUB_SHA"
+            if [ "$live" = "$GITHUB_SHA" ]; then exit 0; fi
+            sleep 15
+          done
+          echo "::error::The new version was not live within about 10 minutes"
+          exit 1
+
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      - name: Install browsers
+        run: npx playwright install --with-deps ${{ github.ref_name == 'master' && 'chromium firefox webkit' || 'chromium' }}
+
+      - name: Run tests
+        run: ${{ github.ref_name == 'master' && 'npx playwright test' || 'npm run test:smoke' }}
+
+      - name: Upload report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: deploy-tests-${{ github.ref_name }}-report
+          path: playwright-report/
+          retention-days: 14
