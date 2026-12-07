@@ -7,7 +7,7 @@ test.describe('Sign Up', () => {
     await signUpPage.goto();
   });
 
-  test('AC-01 valid sign up redirects to Sign In and creates the user', { tag: '@critical' }, async ({
+  test('AC-01 valid sign up redirects to Sign In and creates the user', { tag: ['@critical', '@smoke'] }, async ({
     page,
     signUpPage,
     signInPage,

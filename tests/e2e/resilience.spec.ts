@@ -1,9 +1,9 @@
 import { MSG } from '../../src/messages';
 import { expect, test } from '../support/fixtures';
-import { SEED_USER, newUser } from '../support/test-data';
+import { API_URL, SEED_USER, newUser } from '../support/test-data';
 
-// Matches every call the app makes to the mock API's users collection
-const USERS_API = /localhost:3001\/users/;
+// Matches every call the app makes to the API's users collection (any environment)
+const USERS_API = (url: URL) => url.href.startsWith(`${API_URL}/users`);
 
 test.describe('Resilience and keyboard access', () => {
   test('AC-16 Sign Up with the API down shows a generic error and keeps values', { tag: '@edge' }, async ({

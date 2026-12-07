@@ -5,13 +5,13 @@ import { SEED_USER } from '../support/test-data';
 const SESSION_USER = { id: SEED_USER.id, fullName: SEED_USER.fullName, email: SEED_USER.email };
 
 test.describe('Session and route guard', () => {
-  test('AC-09 signed-out visitor cannot open /welcome', { tag: '@critical' }, async ({ page }) => {
+  test('AC-09 signed-out visitor cannot open /welcome', { tag: ['@critical', '@smoke'] }, async ({ page }) => {
     await page.goto('/welcome');
 
     await expect(page).toHaveURL(/\/signin$/);
   });
 
-  test('AC-10 sign out clears the session and Back does not return to /welcome', { tag: '@critical' }, async ({
+  test('AC-10 sign out clears the session and Back does not return to /welcome', { tag: ['@critical', '@smoke'] }, async ({
     page,
     signInPage,
     welcomePage,
@@ -38,7 +38,7 @@ test.describe('Session and route guard', () => {
     await expect(welcomePage.heading).toBeHidden();
   });
 
-  test('AC-15 session survives a page reload', { tag: '@edge' }, async ({ page, welcomePage }) => {
+  test('AC-15 session survives a page reload', { tag: ['@edge', '@smoke'] }, async ({ page, welcomePage }) => {
     await seedSession(page, SESSION_USER);
     await welcomePage.goto();
     await expect(welcomePage.heading).toBeVisible();

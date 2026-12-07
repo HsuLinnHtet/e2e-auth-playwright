@@ -1,6 +1,12 @@
 import type { NewUser, User } from '../types';
 
-export const API_URL: string = import.meta.env.VITE_API_URL ?? 'http://localhost:3001';
+// Where the app finds the API:
+//   not set        -> http://localhost:3001 (local dev with npm run mock-api)
+//   'same-origin'  -> the server that served the app (dev/staging deploys, see server.mjs)
+//   any other URL  -> that URL
+const configuredApi = import.meta.env.VITE_API_URL;
+export const API_URL: string =
+  configuredApi === 'same-origin' ? '' : (configuredApi ?? 'http://localhost:3001');
 
 export class ApiError extends Error {
   constructor(

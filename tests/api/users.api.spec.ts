@@ -8,7 +8,7 @@ function userBody(email = uniqueEmail('api')) {
 }
 
 test.describe('Mock API: /users contract', () => {
-  test('GET /users?email= returns the seed user', { tag: '@critical' }, async ({ request }) => {
+  test('GET /users?email= returns the seed user', { tag: ['@critical', '@smoke'] }, async ({ request }) => {
     const res = await request.get('/users', { params: { email: SEED_USER.email } });
 
     expect(res.status()).toBe(200);
