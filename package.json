@@ -15,6 +15,7 @@
     "test:api": "playwright test --project=api",
     "test:critical": "playwright test --grep @critical",
     "test:edge": "playwright test --grep @edge",
+    "test:smoke": "playwright test --grep @smoke --project=api --project=chromium",
     "test:ui": "playwright test --ui",
     "report": "playwright show-report"
   },

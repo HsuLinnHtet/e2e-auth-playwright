@@ -1,8 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
+import { API_URL, APP_URL, IS_LOCAL } from './tests/support/test-data';
 
 const isCI = !!process.env.CI;
-const APP_URL = 'http://localhost:5173';
-const API_URL = 'http://localhost:3001';
 
 export default defineConfig({
   fullyParallel: true, // safe: every sign-up test uses a unique email
@@ -29,9 +28,9 @@ export default defineConfig({
     { name: 'webkit', testDir: './tests/e2e', use: { ...devices['Desktop Safari'], baseURL: APP_URL } },
   ],
 
-  // Playwright starts both servers before the tests and stops them after.
-  // Locally it reuses servers you already have running.
-  webServer: [
+  // Local runs: Playwright starts both servers (and reuses ones already running).
+  // Remote runs (BASE_URL set to a deployed environment): no servers are started.
+  webServer: !IS_LOCAL ? undefined : [
     {
       command: 'npm run mock-api',
       url: `${API_URL}/users`,

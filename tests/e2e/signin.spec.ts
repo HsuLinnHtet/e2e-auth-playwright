@@ -7,7 +7,7 @@ test.describe('Sign In', () => {
     await signInPage.goto();
   });
 
-  test('AC-06 valid credentials open the Welcome page', { tag: '@critical' }, async ({
+  test('AC-06 valid credentials open the Welcome page', { tag: ['@critical', '@smoke'] }, async ({
     page,
     signInPage,
     welcomePage,
