@@ -1,7 +1,10 @@
 /** Test data shared by UI and API tests. */
 
-export const APP_URL = 'http://localhost:5173';
-export const API_URL = 'http://localhost:3001';
+// Target environment. Defaults to local; override with env vars, e.g.
+//   BASE_URL=https://staging.example.com API_URL=https://api.staging.example.com npm test
+export const APP_URL = process.env.BASE_URL ?? 'http://localhost:5173';
+export const API_URL = process.env.API_URL ?? 'http://localhost:3001';
+export const IS_LOCAL = /localhost|127\.0\.0\.1/.test(APP_URL);
 
 /** Seeded by mock-api/db.seed.json. Read-only: tests must never modify or delete it. */
 export const SEED_USER = {
